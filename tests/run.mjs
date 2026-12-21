@@ -139,6 +139,18 @@ await test('an intermediate bare value is not compared with the answer', () => {
   assert.equal(V.checkStep('15/100', '15/100 * 840', { final: true }).ok, false);
 });
 
+await test('case splits and "or" answers in steps', () => {
+  assert.equal(V.checkStep('x - 2 = 0', 'x^2 + x - 6 = 0').ok, true);
+  assert.equal(V.checkStep('x - 2 = 0 or x + 3 = 0', 'x^2 + x - 6 = 0').ok, true);
+  assert.equal(V.checkStep('x = 2 or x = -3', 'x^2 + x - 6 = 0').ok, true);
+  assert.equal(V.checkStep('x = 2 or x = 3', 'x^2 + x - 6 = 0').ok, false);
+  assert.equal(V.checkStep('x - 5 = 0', 'x^2 + x - 6 = 0').ok, false);
+});
+await test('unparseable step never crashes', () => {
+  const r = V.checkStep('x ≥≥ ??', 'x + 1 = 2');
+  assert.equal(r.skipped, true);
+});
+
 await test('practice must practise the same skill', () => {
   const o = shape('3x - 7 = 2x + 5');
   assert.equal(sameShape(o, shape('x - 5 = -3')).ok, false);
