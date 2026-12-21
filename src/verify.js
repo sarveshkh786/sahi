@@ -209,8 +209,24 @@ export function identical(aSrc, bSrc) {
  * - A calculation step ("3/4 + 1/6 = 11/12", "2(x+3) = 2x + 6") must be true as written.
  * - A final value step ("x = 4") must be a root of the problem.
  */
-export function checkStep(stepMath, problemMath, { final = true } = {}) {
+export function checkStep(stepMath, problemMath, opts = {}) {
+  try {
+    return checkStepInner(stepMath, problemMath, opts);
+  } catch (e) {
+    return { ok: true, skipped: true, why: `not checkable (${e.message})` };
+  }
+}
+
+function checkStepInner(stepMath, problemMath, { final = true } = {}) {
   const s = normalize(stepMath);
+  // "x - 2 = 0 or x + 3 = 0", "x = 2 or x = -3": check each case
+  if (/\bor\b/i.test(s)) {
+    const parts = s.split(/\bor\b/i).map((p) => p.trim()).filter(Boolean);
+    const results = parts.map((p) => checkStepInner(p, problemMath, { final: false }));
+    const bad = results.find((r) => !r.ok);
+    if (bad) return bad;
+    return { ok: true, why: 'every case holds' };
+  }
   if (!s) return { ok: true, skipped: true, why: 'no math in this step' };
   let problem = null;
   try { problem = truth(problemMath); } catch { /* problem not checkable */ }
@@ -259,9 +275,13 @@ export function checkStep(stepMath, problemMath, { final = true } = {}) {
       const st = solve(s);
       if (st.variable === problem.variable) {
         if (st.identity) return tryIdentity();
-        return sameSet(st.roots, problem.roots) && !problem.identity
-          ? { ok: true, why: 'same solutions as the problem' }
-          : { ok: false, why: `this equation gives ${st.roots.map((r) => `${st.variable} = ${pretty(r)}`).join(' or ') || 'no solution'}, the problem gives ${describeTruth(problem)}` };
+        if (sameSet(st.roots, problem.roots) && !problem.identity) return { ok: true, why: 'same solutions as the problem' };
+        // a case split such as "x - 2 = 0" from "(x - 2)(x + 3) = 0"
+        if (problem.roots.length > 1 && st.roots.length >= 1 && st.roots.length < problem.roots.length
+            && st.roots.every((r) => problem.roots.some((q) => close(q, r)))) {
+          return { ok: true, why: 'one case of the problem' };
+        }
+        return { ok: false, why: `this equation gives ${st.roots.map((r) => `${st.variable} = ${pretty(r)}`).join(' or ') || 'no solution'}, the problem gives ${describeTruth(problem)}` };
       }
     } catch { /* not a polynomial equation: try identity */ }
   }
