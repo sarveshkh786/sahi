@@ -110,7 +110,8 @@ export function firstWrongLine(lines, problemMath) {
 async function verifiedSteps(callModel, trace, problemMath, coach, ctxPrompt) {
   let steps = coach.steps || [];
   for (let round = 0; ; round++) {
-    const checked = steps.map((s) => ({ ...s, check: checkStep(s.math, problemMath) }));
+    const lastIdx = steps.map((s) => !!normalize(s.math)).lastIndexOf(true);
+    const checked = steps.map((s, i) => ({ ...s, check: checkStep(s.math, problemMath, { final: i === lastIdx }) }));
     const bad = checked.filter((s) => !s.check.ok);
     const lastMath = [...checked].reverse().find((s) => s.math && !s.check.skipped);
     if (!bad.length) {

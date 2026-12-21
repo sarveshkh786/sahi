@@ -209,7 +209,7 @@ export function identical(aSrc, bSrc) {
  * - A calculation step ("3/4 + 1/6 = 11/12", "2(x+3) = 2x + 6") must be true as written.
  * - A final value step ("x = 4") must be a root of the problem.
  */
-export function checkStep(stepMath, problemMath) {
+export function checkStep(stepMath, problemMath, { final = true } = {}) {
   const s = normalize(stepMath);
   if (!s) return { ok: true, skipped: true, why: 'no math in this step' };
   let problem = null;
@@ -219,6 +219,7 @@ export function checkStep(stepMath, problemMath) {
     // a bare value: compare with the problem's value if it is an expression problem
     try {
       const v = value(s);
+      if (!final) return { ok: true, skipped: true, why: 'an intermediate value' };
       if (problem?.kind === 'expression') {
         return close(v, problem.value)
           ? { ok: true, why: `equals ${pretty(problem.value)}` }

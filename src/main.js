@@ -93,7 +93,7 @@ function renderResult(out) {
         if (st.math) {
           const row = el('div', 'mrow');
           row.append(el('code', null, st.math));
-          row.append(st.check?.skipped ? el('span', 'badge neutral', 'text only') : badge(true, '✓ checked'));
+          row.append(st.check?.skipped ? el('span', 'badge neutral', st.check.why === 'an intermediate value' ? 'intermediate value' : 'not checked') : badge(true, '✓ checked'));
           li.append(row);
         }
         ol.append(li);
