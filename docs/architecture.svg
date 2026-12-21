@@ -1,0 +1,39 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 430" font-family="system-ui,Segoe UI,Roboto,sans-serif" font-size="14">
+<rect width="900" height="430" fill="#f6f5f1"/>
+<defs><marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L10 5L0 10z" fill="#445"/></marker></defs>
+<g stroke="#445" stroke-width="1.6" fill="none" marker-end="url(#a)">
+<path d="M150 70H200"/><path d="M350 70H400"/><path d="M550 70H600"/>
+<path d="M675 95V150"/><path d="M600 180H550"/><path d="M400 180H350"/>
+<path d="M275 205V260"/><path d="M350 290H400"/><path d="M550 290H600"/>
+<path d="M475 155C475 125 470 120 470 98"/>
+</g>
+<g stroke-width="1.5">
+<rect x="20" y="45" width="130" height="50" rx="10" fill="#fff" stroke="#bbb"/>
+<rect x="200" y="45" width="150" height="50" rx="10" fill="#fff4dc" stroke="#d9a440"/>
+<rect x="400" y="45" width="150" height="50" rx="10" fill="#e7f5ee" stroke="#3fa173"/>
+<rect x="600" y="45" width="150" height="50" rx="10" fill="#e7f5ee" stroke="#3fa173"/>
+<rect x="600" y="155" width="150" height="50" rx="10" fill="#fff4dc" stroke="#d9a440"/>
+<rect x="400" y="155" width="150" height="50" rx="10" fill="#e7f5ee" stroke="#3fa173"/>
+<rect x="200" y="155" width="150" height="50" rx="10" fill="#fff4dc" stroke="#d9a440"/>
+<rect x="200" y="265" width="150" height="50" rx="10" fill="#e7f5ee" stroke="#3fa173"/>
+<rect x="400" y="265" width="150" height="50" rx="10" fill="#e7f5ee" stroke="#3fa173"/>
+<rect x="600" y="265" width="150" height="50" rx="10" fill="#fff" stroke="#12312a" stroke-width="2"/>
+</g>
+<g text-anchor="middle" fill="#1c2321">
+<text x="85" y="75">Student input</text>
+<text x="275" y="67" font-weight="700">Reader agent</text><text x="275" y="84" font-size="11">word problem → math</text>
+<text x="475" y="67" font-weight="700">Code grader</text><text x="475" y="84" font-size="11">exact verdict (math.js)</text>
+<text x="675" y="67" font-weight="700">Working checker</text><text x="675" y="84" font-size="11">first wrong line (code)</text>
+<text x="675" y="177" font-weight="700">Coach agent</text><text x="675" y="194" font-size="11">misconception EN+HI, steps</text>
+<text x="475" y="177" font-weight="700">Step verifier ⟲</text><text x="475" y="194" font-size="11">reject + repair ≤2</text>
+<text x="275" y="177" font-weight="700">Practice agent</text><text x="275" y="194" font-size="11">targeted problems</text>
+<text x="275" y="287" font-weight="700">Practice verifier ⟲</text><text x="275" y="304" font-size="11">answer keys by code</text>
+<text x="475" y="287" font-weight="700">Offline bank</text><text x="475" y="304" font-size="11">code-made problems</text>
+<text x="675" y="287" font-weight="700">Result + trace</text><text x="675" y="304" font-size="11">only verified content</text>
+</g>
+<g font-size="12" fill="#445">
+<rect x="20" y="360" width="16" height="12" fill="#fff4dc" stroke="#d9a440"/><text x="44" y="371">Gemini via Firebase AI Logic (JSON schema, timeouts, retries, App Check)</text>
+<rect x="20" y="385" width="16" height="12" fill="#e7f5ee" stroke="#3fa173"/><text x="44" y="396">Plain code: the source of truth, works offline</text>
+<text x="500" y="371">If the model is down: code still grades, finds the</text><text x="500" y="389">wrong line and gives verified practice.</text>
+</g>
+</svg>
