@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sahi — the maths tutor that checks itself</title>
+  <meta name="description" content="AI agents explain your maths mistake and write practice. Plain code checks every number before you see it.">
+  <link rel="icon" href="favicon.svg">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="top">
+    <div class="wrap">
+      <div class="brand"><span class="logo" aria-hidden="true">✓</span> Sahi <span class="hi-name" lang="hi">सही</span></div>
+      <p class="tagline">AI explains your maths mistake. <strong>Code checks every number</strong> before you see it.</p>
+    </div>
+  </header>
+
+  <main class="wrap grid">
+    <div class="col">
+      <form id="form" class="card input" autocomplete="off">
+        <label for="problem">Problem <span class="muted">— an equation, a sum, or a word problem</span></label>
+        <textarea id="problem" rows="2" placeholder="Solve for x: 3x - 7 = 2x + 5" required></textarea>
+
+        <label for="answer">Your answer</label>
+        <input id="answer" placeholder="x = -2">
+
+        <label for="working">Your working <span class="muted">— optional, one step per line</span></label>
+        <textarea id="working" rows="3" placeholder="3x - 2x = 5 - 7&#10;x = -2"></textarea>
+
+        <div class="row">
+          <div id="examples" class="examples" aria-label="Examples"></div>
+        </div>
+        <div class="row between">
+          <label class="switch"><input type="checkbox" id="offline"> Offline (code only)</label>
+          <button id="go" type="submit">Check my work</button>
+        </div>
+      </form>
+
+      <p id="error" class="card error" role="alert" hidden></p>
+      <div id="result" aria-live="polite"></div>
+    </div>
+
+    <aside class="col trace-col">
+      <div class="card sticky">
+        <h3>Agent trace</h3>
+        <p class="muted small">Reader → code grade → Coach → code verifier ⟲ → Practice → code verifier ⟲</p>
+        <ol id="trace" class="trace"><li class="ev muted">Run a check to see each agent and every code verdict.</li></ol>
+      </div>
+    </aside>
+  </main>
+
+  <footer class="wrap foot">
+    <p>Gemini via Firebase AI Logic writes the explanations and practice; <a href="https://mathjs.org">math.js</a> checks them. Wrong AI steps are sent back to be fixed, and what still fails is never shown. <a href="https://github.com/sarveshkh786/sahi">Source</a></p>
+  </footer>
+  <script type="module" src="dist/app.js"></script>
+</body>
+</html>

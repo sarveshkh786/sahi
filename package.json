@@ -1,0 +1,19 @@
+{
+  "name": "sahi",
+  "version": "1.0.0",
+  "description": "Multi-agent maths tutor: AI explains, code verifies every number",
+  "type": "module",
+  "main": "index.js",
+  "scripts": {
+    "build": "esbuild src/main.js --bundle --format=esm --minify --target=es2020 --outfile=dist/app.js",
+    "test": "node tests/run.mjs"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "Apache-2.0",
+  "dependencies": {
+    "esbuild": "^0.28.2",
+    "firebase": "^13.5.1",
+    "mathjs": "^15.3.0"
+  }
+}
