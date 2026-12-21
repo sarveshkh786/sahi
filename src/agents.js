@@ -131,6 +131,27 @@ Rewrite the whole worked solution so every math line is correct.`, COACH_SCHEMA)
   }
 }
 
+/** Shape of a problem, used to keep practice on the same skill. */
+export function shape(mathSrc) {
+  try {
+    const t = truth(mathSrc);
+    if (t.kind === 'expression') return { kind: 'expression', fractions: /\d\s*\/\s*\d/.test(mathSrc) };
+    const [l, r] = normalize(mathSrc).split('=');
+    const v = t.variable;
+    const re = new RegExp(`\\b\\d*${v}\\b|\\b${v}\\b`);
+    return { kind: 'equation', degree: t.degree, bothSides: re.test(l) && re.test(r) };
+  } catch { return null; }
+}
+
+export function sameShape(orig, cand) {
+  if (!orig || !cand || orig.kind !== cand.kind) return { ok: false, why: `should be ${orig?.kind === 'equation' ? 'an equation' : 'a calculation'} like the original` };
+  if (orig.kind === 'equation') {
+    if (orig.degree !== cand.degree) return { ok: false, why: `should be degree ${orig.degree} like the original` };
+    if (orig.bothSides && !cand.bothSides) return { ok: false, why: 'should have x on both sides like the original' };
+  } else if (orig.fractions && !cand.fractions) return { ok: false, why: 'should use fractions like the original' };
+  return { ok: true };
+}
+
 /** Ask for practice; keep only problems whose stated answer code agrees with. */
 async function verifiedPractice(callModel, trace, topic, mistake, n = 3, original = '') {
   const kept = [];
@@ -146,6 +167,8 @@ ${original ? `They must be the same type and difficulty as the student's problem
     for (const p of data.problems || []) {
       if (kept.length >= n) break;
       const c = checkProblem(p);
+      const sh = original ? sameShape(shape(original), shape(p.math)) : { ok: true };
+      if (c.ok && !sh.ok) { rejected.push({ p, why: `not the same skill: ${sh.why}` }); continue; }
       if (c.ok) kept.push({ ...p, topic, source: 'ai', expected: c.expected });
       else rejected.push({ p, why: c.why });
     }
