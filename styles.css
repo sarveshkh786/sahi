@@ -74,3 +74,4 @@ h3 { margin: 0 0 8px; font-size: 1.05rem; }
 .foot { color: var(--muted); font-size: .88rem; padding-bottom: 30px; }
 .foot a { color: var(--accent); }
 .qm { font-family: ui-monospace, Menlo, Consolas, monospace; font-size: .82rem; color: var(--muted); }
+.trace li.muted { display: block; }
