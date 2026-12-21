@@ -2,7 +2,7 @@
 import assert from 'node:assert/strict';
 import * as V from '../src/verify.js';
 import { practiceFromBank, TOPICS } from '../src/bank.js';
-import { runSahi, firstWrongLine, stripPrefix } from '../src/agents.js';
+import { runSahi, firstWrongLine, stripPrefix, shape, sameShape } from '../src/agents.js';
 
 let n = 0;
 const test = async (name, fn) => { await fn(); n++; console.log('ok', n, name); };
@@ -131,6 +131,25 @@ await test('loop: word problem goes through the reader agent', async () => {
 await test('offline: no model at all', async () => {
   const out = await runSahi({ problem: 'x^2 - 5x + 6 = 0', answer: 'x = 2 or x = 3' }, { offline: true });
   assert.equal(out.grade.ok, true);
+  assert.equal(out.practice.length, 3);
+});
+
+await test('practice must practise the same skill', () => {
+  const o = shape('3x - 7 = 2x + 5');
+  assert.equal(sameShape(o, shape('x - 5 = -3')).ok, false);
+  assert.equal(sameShape(o, shape('5x + 2 = 3x + 10')).ok, true);
+  assert.equal(sameShape(shape('x^2 + x - 6 = 0'), shape('2x = 8')).ok, false);
+});
+
+await test('loop: off-skill practice is rejected even when its answer is right', async () => {
+  const model = fakeModel({
+    coach: [{ topic: 'linear', mistake: 'm', mistake_hi: 'म', tip: 't', steps: [{ say: 's', math: 'x = 12' }] }],
+    practice: [{ problems: [{ question: 'q', math: 'x - 5 = -3', answer: 'x = 2' }, { question: 'q', math: '5x + 2 = 3x + 10', answer: 'x = 4' }] },
+      { problems: [] }, { problems: [] }],
+  });
+  const out = await runSahi({ problem: '3x - 7 = 2x + 5', answer: '12' }, { callModel: model });
+  assert.ok(!out.practice.some((p) => p.math === 'x - 5 = -3'));
+  assert.ok(out.practice.some((p) => p.math === '5x + 2 = 3x + 10'));
   assert.equal(out.practice.length, 3);
 });
 
