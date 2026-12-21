@@ -29,7 +29,7 @@ const COACH_SCHEMA = {
   properties: {
     topic: { type: 'string', enum: Object.keys(TOPICS) },
     mistake: { type: 'string', description: 'The likely misconception in one sentence, in English. Empty if the answer was right.' },
-    mistake_hi: { type: 'string', description: 'The same sentence in simple Hindi (Devanagari).' },
+    mistake_hi: { type: 'string', description: 'The same sentence in simple Hindi written ONLY in Devanagari script (देवनागरी), never in Roman letters.' },
     tip: { type: 'string', description: 'One memorable tip to avoid it next time.' },
     steps: { type: 'array', items: STEP, description: '3 to 7 steps of a correct worked solution.' },
   },
@@ -132,10 +132,11 @@ Rewrite the whole worked solution so every math line is correct.`, COACH_SCHEMA)
 }
 
 /** Ask for practice; keep only problems whose stated answer code agrees with. */
-async function verifiedPractice(callModel, trace, topic, mistake, n = 3) {
+async function verifiedPractice(callModel, trace, topic, mistake, n = 3, original = '') {
   const kept = [];
   let request = `Write ${n + 1} new practice problems on "${TOPICS[topic] || topic}" that target this mistake: "${mistake || 'general practice'}".
-Each must have exactly one correct answer and a math field code can check. Keep numbers friendly.`;
+${original ? `They must be the same type and difficulty as the student's problem "${original}" (same structure, different numbers), so the student practises exactly the step they got wrong.
+` : ''}Mostly plain equations or calculations; at most one short word problem, and only if it is clear. Each must have exactly one correct answer and a math field code can check. Keep numbers friendly.`;
   for (let round = 0; round <= MAX_REPAIRS && kept.length < n; round++) {
     let data;
     try { data = await ask(callModel, trace, 'practice', request, PRACTICE_SCHEMA); } catch (e) {
@@ -235,7 +236,7 @@ Explain the most likely misconception (none if correct), give one tip, and write
   out.solution = await verifiedSteps(callModel, trace, problemMath, coach, ctx);
 
   // 6. Practice agent; keep only what code verifies, top up from the bank.
-  out.practice = await verifiedPractice(callModel, trace, coach.topic, coach.mistake, 3);
+  out.practice = await verifiedPractice(callModel, trace, coach.topic, coach.mistake, 3, problemMath);
   trace.add('sahi', 'done', `finished in ${((Date.now() - trace.t0) / 1000).toFixed(1)} s`);
   return out;
 }

@@ -75,7 +75,7 @@ function renderResult(out) {
     const s = el('section', 'card coach');
     s.append(el('h3', null, out.grade.ok ? 'Coach' : 'What probably went wrong'));
     if (c.mistake) s.append(el('p', 'mistake', c.mistake));
-    if (c.mistake_hi) { const p = el('p', 'hi', c.mistake_hi); p.lang = 'hi'; s.append(p); }
+    if (c.mistake_hi && /[\u0900-\u097F]/.test(c.mistake_hi)) { const p = el('p', 'hi', c.mistake_hi); p.lang = 'hi'; s.append(p); }
     if (c.tip) s.append(el('p', 'tip', `Tip: ${c.tip}`));
     s.append(el('p', 'muted small', `Topic: ${TOPICS[c.topic] || c.topic}`));
     res.append(s);
@@ -118,6 +118,7 @@ function renderResult(out) {
   for (const q of out.practice) {
     const li = el('li');
     li.append(el('div', 'q', q.question));
+    if (q.math && !q.question.replace(/\s/g, '').includes(q.math.replace(/\s/g, ''))) li.append(el('div', 'qm', `Checked as: ${q.math}`));
     const form = el('form', 'try');
     const input = el('input'); input.placeholder = 'Your answer'; input.setAttribute('aria-label', 'Your answer');
     const btn = el('button', 'small-btn', 'Check');
