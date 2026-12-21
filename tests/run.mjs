@@ -134,6 +134,11 @@ await test('offline: no model at all', async () => {
   assert.equal(out.practice.length, 3);
 });
 
+await test('an intermediate bare value is not compared with the answer', () => {
+  assert.equal(V.checkStep('15/100', '15/100 * 840', { final: false }).ok, true);
+  assert.equal(V.checkStep('15/100', '15/100 * 840', { final: true }).ok, false);
+});
+
 await test('practice must practise the same skill', () => {
   const o = shape('3x - 7 = 2x + 5');
   assert.equal(sameShape(o, shape('x - 5 = -3')).ok, false);
