@@ -44,7 +44,7 @@ Sahi is built for Indian school students in classes 6–10 and the teachers and 
 
 ```bash
 npm install
-npm test         # 17 tests: verifier, bank, and the full agent loop with a scripted fake model
+npm test         # 19 tests: verifier, bank, and the full agent loop with a scripted fake model
 npm run build    # esbuild -> dist/app.js
 python3 -m http.server   # then open http://localhost:8000 (offline mode works locally)
 ```
